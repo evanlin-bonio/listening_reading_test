@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>營養午餐大解密 - 閱讀測驗平台</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #f4f7f6;
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+        .container {
+            max-width: 850px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #1abc9c;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #16a085;
+            margin: 0 0 10px 0;
+            font-size: 22pt;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 11pt;
+        }
+        
+        /* 表單樣式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #34495e;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 12pt;
+        }
+        
+        /* 按鈕樣式 */
+        .btn {
+            display: inline-block;
+            background-color: #1abc9c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11pt;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 5px;
+        }
+        .btn:hover { background-color: #16a085; }
+        .btn-secondary { background-color: #7f8c8d; }
+        .btn-secondary:hover { background-color: #95a5a6; }
+        .btn-accent { background-color: #3498db; }
+        .btn-accent:hover { background-color: #2980b9; }
+        .btn-success { background-color: #27ae60; font-size: 13pt; padding: 12px 30px; border-radius: 30px; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+        .btn-success:hover { background-color: #219653; }
+        .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* 閱讀文本區域 */
+        .text-section {
+            background-color: #fdfdfd;
+            border-left: 5px solid #3498db;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14pt;
+            letter-spacing: 1.5px;
+        }
+        .paragraph {
+            margin-bottom: 20px;
+            opacity: 0.3;
+            transition: opacity 0.4s;
+        }
+        .paragraph.active-para {
+            opacity: 1;
+        }
+        
+        /* 句子高亮樣式 */
+        .sentence {
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        .sentence.highlight {
+            background-color: #ffeaa7; 
+            color: #d35400;
+            font-weight: bold;
+            box-shadow: 0 0 5px rgba(241, 196, 15, 0.5);
+        }
+        /* 🚨 連錯二次的紅字關鍵提示樣式 */
+        .sentence.critical-hint {
+            background-color: #ffcccc;
+            color: #c0392b;
+            font-weight: bold;
+            border: 2px dashed #e74c3c;
+        }
+        /* 🎉 答對後的綠字標示樣式 */
+        .sentence.correct-highlight {
+            background-color: #d4edda;
+            color: #155724;
+            font-weight: bold;
+            border: 2px solid #c3e6cb;
+        }
+
+        /* 題目區域 */
+        .question-card {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+        }
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+        .question-title {
+            font-size: 13pt;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options-list { list-style: none; padding: 0; margin: 0; }
+        .option-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover { border-color: #3498db; background-color: #f0f7fc; }
+        .option-item.selected-wrong {
+            border-color: #e74c3c;
+            background-color: #fde8e8;
+            color: #c0392b;
+            cursor: not-allowed;
+        }
+        
+        /* 提示與回饋 */
+        .alert { padding: 12px; margin-top: 15px; border-radius: 6px; display: none; font-weight: bold; }
+        .alert-danger { background-color: #fde8e8; color: #e74c3c; border: 1px solid #facdcd; }
+        .alert-success { background-color: #edfbf7; color: #27ae60; border: 1px solid #c6f3e5; }
+        
+        .next-action-area {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>真的假的！115 學年起 全臺公立國中小全面營養午餐免費？</h1>
+        <div class="subtitle">任務敘述：你今天的學校午餐裡有什麼呢？這些菜是誰決定的、又是怎麼來的？聽說接下來我們的午餐要變成免費了？這是真的嗎？快來開啟任務吧！</div>
+    </div>
+
+    <!-- 1. 登入頁面 -->
+    <div id="loginPage" class="page active">
+        <div class="form-group">
+            <label for="className">班級</label>
+            <input type="text" id="className" placeholder="例如：五年三班" required>
+        </div>
+        <div class="form-group">
+            <label for="seatNumber">座號</label>
+            <input type="number" id="seatNumber" placeholder="例如：12" min="1" required>
+        </div>
+        <div class="form-group">
+            <label for="studentName">姓名</label>
+            <input type="text" id="studentName" placeholder="例如：陳大同" required>
+        </div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn" onclick="startQuiz()">進入測驗系統</button>
+        </div>
+    </div>
+
+    <!-- 2. 測驗主頁面 -->
+    <div id="quizPage" class="page">
+        
+        <!-- 控制面板 -->
+        <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: #eaeded; padding: 10px; border-radius: 8px;">
+            <div>
+                <button id="prevBtn" class="btn btn-secondary" onclick="goPrevStage()">⬅ 上一步</button>
+            </div>
+            <div>
+                <button id="readBtn" class="btn btn-accent" onclick="startReadingCurrentStage()">🔊 播放本段朗讀</button>
+                <button id="skipBtn" class="btn btn-secondary" onclick="skipToQuestion()">⏭ 跳過朗讀直接答題</button>
+            </div>
+        </div>
+
+        <!-- 文本呈現區 -->
+        <div class="text-section" id="textSection">
+            <div class="paragraph" id="p1">
+                <strong>【第一部分：午餐的誕生與考量】</strong><br>
+                <span class="sentence" id="s_1_1">其實，決定菜色的不只一個人：政府先訂出營養原則，營養師據此規劃菜單，再交到學校廚房或供餐業者手上烹煮。</span>
+                <span class="sentence" id="s_1_2">為了讓大家吃得均衡，一餐通常有一份主食、一道主菜、一份青菜，一兩道副菜和湯品，有時再配上水果或豆漿。</span>
+                <span class="sentence" id="s_1_3">不過，菜單怎麼排，除了營養，還得一起考量預算、食材的價格與供應，以及送餐的時間。</span>
+                <span class="sentence" id="s_1_4">各縣市每餐的預算大約只有 40 到 75 元，要用這些錢餵飽全校，食材自然得好採購、好運送，又適合大鍋烹調。</span>
+                <span class="sentence" id="s_1_5">於是主菜多用容易取得的豬肉、雞肉，青菜則常見高麗菜、油菜、青江菜這類耐煮又耐放的種類。</span>
+            </div>
+            <div class="paragraph" id="p2">
+                <strong>【第二部分：食材的巧思變身】</strong><br>
+                <span class="sentence" id="s_2_1">看似平凡的食材，其實能變出好幾道料理。</span>
+                <span class="sentence" id="s_2_2">就拿豬絞肉來說：</span>
+                <span class="sentence" id="s_2_3">拌上冬粉，是「螞蟻上樹」；</span>
+                <span class="sentence" id="s_2_4">加點醬瓜蒸一蒸，成了「瓜仔肉」；</span>
+                <span class="sentence" id="s_2_5">捏成大肉丸紅燒，又化身「獅子頭」。</span>
+                <span class="sentence" id="s_2_6">看似平凡的食材，只要多點巧思，午餐就大不相同。</span>
+            </div>
+            <div class="paragraph" id="p3">
+                <strong>【第三部分：在地的家鄉味與免費歷史】</strong><br>
+                <span class="sentence" id="s_3_1">嘉義縣是農業大縣，各鄉鎮都有拿手的農產：新港的地瓜葉、中埔的木耳、東石的鮮蚵。</span>
+                <span class="sentence" id="s_3_2">在這樣的地方，有些學校會特別選用附近種出來的當季食材，讓孩子嚐到最新鮮的家鄉味。</span>
+                <span class="sentence" id="s_3_3">這麼用心的午餐，竟然可以免費吃？其實，免費午餐並不是新鮮事：</span>
+                <span class="sentence" id="s_3_4">金門早在 1999 年就率先實施，後來各縣市也一個接一個跟上。</span>
+            </div>
+        </div>
+
+        <!-- 問題挑戰區 -->
+        <div id="questionArea">
+            <!-- 題目 1 -->
+            <div class="question-card" id="qCard1">
+                <div class="question-title">問題 1：根據文章第一部分，為什麼學校營養午餐的主菜經常出現豬肉或雞肉，青菜常出現高麗菜？</div>
+                <ul class="options-list">
+                    <li class="option-item" data-opt="A" onclick="checkAnswer(1, 'A', this)">A) 因為政府規定只能買這幾種食材</li>
+                    <li class="option-item" data-opt="B" onclick="checkAnswer(1, 'B', this)">B) 因為學生投票最喜歡吃這幾道菜</li>
+                    <li class="option-item" data-opt="C" onclick="checkAnswer(1, 'C', this)">C) 因為要考量每餐 40 到 75 元的預算，必須選擇好採購、耐煮又耐放的食材</li>
+                    <li class="option-item" data-opt="D" onclick="checkAnswer(1, 'D', this)">D) 因為學校廚房只有大鍋子，沒辦法煮其他蔬菜</li>
+                </ul>
+                <div class="alert alert-danger" id="hint1">💡 提示：請注意看第一部分後面提到的「每餐預算」與食材要「耐煮又耐放」的特點喔！</div>
+            </div>
+
+            <!-- 題目 2 -->
+            <div class="question-card" id="qCard2">
+                <div class="question-title">問題 2：文章中提到「螞蟻上樹」、「瓜仔肉」、「獅子頭」這三道料理，主要是為了解釋什麼想法？</div>
+                <ul class="options-list">
+                    <li class="option-item" data-opt="A" onclick="checkAnswer(2, 'A', this)">A) 只要多點烹調巧思，同樣的豬絞肉也能變出許多不同的菜色</li>
+                    <li class="option-item" data-opt="B" onclick="checkAnswer(2, 'B', this)">B) 說明學校午餐的廚師每天都非常辛苦地捏肉丸</li>
+                    <li class="option-item" data-opt="C" onclick="checkAnswer(2, 'C', this)">C) 告訴我們這三道菜是全臺灣公認最營養的料理</li>
+                    <li class="option-item" data-opt="D" onclick="checkAnswer(2, 'D', this)">D) 證明豬絞肉是全臺灣最便宜、唯一買得起的食材</li>
+                </ul>
+                <div class="alert alert-danger" id="hint2">💡 提示：看第二部分的第一句和最後一句，平凡的食材加上什麼，午餐就會大不相同？</div>
+            </div>
+
+            <!-- 題目 3 -->
+            <div class="question-card" id="qCard3">
+                <div class="question-title">問題 3：關於「免費營養午餐」，以下哪一個敘述完全正確？</div>
+                <ul class="options-list">
+                    <li class="option-item" data-opt="A" onclick="checkAnswer(3, 'A', this)">A) 這是從 2026 年才突然開始的全新政策</li>
+                    <li class="option-item" data-opt="B" onclick="checkAnswer(3, 'B', this)">B) 金門早在 1999 年就率先實施免費午餐，並不是新鮮事</li>
+                    <li class="option-item" data-opt="C" onclick="checkAnswer(3, 'C', this)">C) 全臺灣所有的公立國中小現在全部都已經完全免費了</li>
+                    <li class="option-item" data-opt="D" onclick="checkAnswer(3, 'D', this)">D) 免費午餐是因為嘉義縣把賣不完的蚵仔和地瓜葉送給學校</li>
+                </ul>
+                <div class="alert alert-danger" id="hint3">💡 提示：請看第三部分的最後兩句，有沒有提到哪一個離島早在很久以前就開始做了呢？</div>
+            </div>
+
+            <!-- 總結問題 4 -->
+            <div class="question-card" id="qCard4">
+                <div class="question-title">總結問題 4：根據全文脈絡與標題反思，以下哪一個選項最符合文章想告訴我們的正確觀念？</div>
+                <ul class="options-list">
+                    <li class="option-item" data-opt="A" onclick="checkAnswer(4, 'A', this)">A) 既然營養午餐快要免費了，我們就不需要關心食材是從哪裡來的</li>
+                    <li class="option-item" data-opt="B" onclick="checkAnswer(4, 'B', this)">B) 免費午餐在各縣市做法不同，我們應該認真觀察並感謝每一餐背後的營養調配與在地用心</li>
+                    <li class="option-item" data-opt="C" onclick="checkAnswer(4, 'C', this)">C) 營養午餐因為預算太低了，所以根本不可能煮出好吃的料理</li>
+                    <li class="option-item" data-opt="D" onclick="checkAnswer(4, 'D', this)">D) 全臺灣所有的國中小都應該強制規定只吃嘉義縣生產的蔬菜</li>
+                </ul>
+                <div class="alert alert-danger" id="hint4">💡 提示：回想整篇文章，從規劃菜單的用心、烹調的巧思、在地的家鄉味，到最後作者希望你下次認真看看午餐，想一想它的價值。</div>
+            </div>
+        </div>
+        
+        <!-- 全域正確回饋與手動往下控制按鈕 -->
+        <div class="alert alert-success" id="correctFeedback">🎉 太棒了！答案完全正確。</div>
+        <div class="next-action-area" id="nextActionArea">
+            <button class="btn btn-success" onclick="goToNextStage()">確定，進入下一關 ➡</button>
+        </div>
+    </div>
+
+    <!-- 3. 結束頁面 -->
+    <div id="finishPage" class="page">
+        <div style="text-align: center; padding: 40px 20px;">
+            <h2 style="color: #27ae60;">✓ 任務完成！</h2>
+            <p>你的答題數據（包含嘗試次數與花費時間）已經成功上傳至系統試算表中囉。</p>
+            
+            <!-- 🔄 【修改重點 1】：再做一次功能按鈕 -->
+            <div style="margin-top: 40px;">
+                <button class="btn btn-accent" style="font-size: 13pt; padding: 12px 25px;" onclick="resetQuizToRetry()">🔄 重新挑戰一次（再做一次）</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ⚠️ 重要設定：請替換為你的 Google GAS 網址
+    // ==========================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxpTmyg-GMpKEbFmgbBxaSMbTox9Ni0_IzBa0lZdeSQ9DipzFHXG89CYQkjvzSVwI_6/exec"; 
+
+    let studentInfo = { className: "", seatNumber: "", studentName: "" };
+    let wrongCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let startTime = null;
+    let currentStage = 1; 
+
+    const correctAnswers = { 1: 'C', 2: 'A', 3: 'B', 4: 'B' };
+    
+    // 題目正確解答對應在文章中的 HTML ID 陣列
+    const criticalSentences = {
+        1: ['s_1_4', 's_1_5'],
+        2: ['s_2_6'],
+        3: ['s_3_4']
+    };
+
+    const synth = window.speechSynthesis;
+    let isReadingNow = false;
+    let preferredVoice = null;
+
+    function loadTaiwanVoice() {
+        const voices = synth.getVoices();
+        preferredVoice = voices.find(voice => 
+            voice.lang.includes('zh-TW') || voice.name.includes('Taiwan') || voice.name.includes('Hanhan') || voice.name.includes('Yating')
+        );
+    }
+    if (speechSynthesis.onvoiceschanged !== undefined) { speechSynthesis.onvoiceschanged = loadTaiwanVoice; }
+    loadTaiwanVoice();
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    function startQuiz() {
+        const cls = document.getElementById('className').value.trim();
+        const seat = document.getElementById('seatNumber').value.trim();
+        const name = document.getElementById('studentName').value.trim();
+        if(!cls || !seat || !name) { alert("請完整輸入資料喔！"); return; }
+        
+        studentInfo.className = cls;
+        studentInfo.seatNumber = seat;
+        studentInfo.studentName = name;
+        startTime = new Date();
+        
+        showPage('quizPage');
+        updateStageUI();
+    }
+
+    function updateStageUI() {
+        synth.cancel(); 
+        isReadingNow = false;
+        
+        document.getElementById('prevBtn').disabled = (currentStage === 1);
+        document.getElementById('nextActionArea').style.display = 'none';
+        document.getElementById('correctFeedback').style.display = 'none';
+        
+        document.querySelectorAll('.paragraph').forEach((p, index) => {
+            p.classList.remove('active-para');
+            if (index + 1 === currentStage) p.classList.add('active-para');
+            if (currentStage === 4) p.classList.add('active-para'); 
+        });
+
+        // 清除當前階段的「導讀黃色高亮」和「答錯紅色提示」，但【保留先前已答對題目的綠色標示】
+        document.querySelectorAll('.sentence').forEach(s => {
+            s.classList.remove('highlight');
+            s.classList.remove('critical-hint');
+        });
+
+        // 恢復所有題目卡選項的可點擊狀態
+        document.querySelectorAll('.option-item').forEach(opt => {
+            opt.classList.remove('selected-wrong');
+        });
+
+        if (currentStage === 4) {
+            document.getElementById('readBtn').style.display = 'none';
+            document.getElementById('skipBtn').style.display = 'none';
+            document.querySelectorAll('.question-card').forEach(c => resetCard(c));
+            document.getElementById('qCard4').classList.add('active');
+        } else {
+            document.getElementById('readBtn').style.display = 'inline-block';
+            document.getElementById('skipBtn').style.display = 'inline-block';
+            document.getElementById('readBtn').innerText = `🔊 播放第 ${currentStage} 部分朗讀`;
+            document.querySelectorAll('.question-card').forEach(c => resetCard(c));
+        }
+    }
+
+    function resetCard(el) {
+        el.classList.remove('active');
+        el.style.pointerEvents = 'auto';
+        el.style.opacity = '1';
+        const hint = el.querySelector('.alert-danger');
+        if(hint) hint.style.display = 'none';
+    }
+
+    function startReadingCurrentStage() {
+        if (isReadingNow) { synth.cancel(); isReadingNow = false; return; }
+        isReadingNow = true;
+
+        const sentences = document.querySelectorAll(`#p${currentStage} .sentence`);
+        let sentenceIndex = 0;
+
+        function playNextSentence() {
+            if (!isReadingNow) return;
+            document.querySelectorAll('.sentence').forEach(s => s.classList.remove('highlight'));
+
+            if (sentenceIndex < sentences.length) {
+                const currentSpan = sentences[sentenceIndex];
+                currentSpan.classList.add('highlight'); 
+
+                const utterance = new SpeechSynthesisUtterance(currentSpan.innerText);
+                utterance.lang = 'zh-TW';
+                utterance.rate = 0.95; 
+
+                if (!preferredVoice) loadTaiwanVoice();
+                if (preferredVoice) utterance.voice = preferredVoice;
+
+                utterance.onend = function() {
+                    sentenceIndex++;
+                    playNextSentence(); 
+                };
+                utterance.onerror = function() { isReadingNow = false; };
+                synth.speak(utterance);
+            } else {
+                isReadingNow = false;
+                document.getElementById('qCard' + currentStage).classList.add('active');
+            }
+        }
+        playNextSentence();
+    }
+
+    function skipToQuestion() {
+        synth.cancel();
+        isReadingNow = false;
+        document.querySelectorAll('.sentence').forEach(s => s.classList.remove('highlight'));
+        document.getElementById('qCard' + currentStage).classList.add('active');
+    }
+
+    function goPrevStage() {
+        if (currentStage > 1) {
+            // 往回走時，移除當前這關產生的綠色和紅色標示
+            if (criticalSentences[currentStage]) {
+                criticalSentences[currentStage].forEach(id => {
+                    const target = document.getElementById(id);
+                    if(target) target.classList.remove('correct-highlight');
+                });
+            }
+            currentStage--;
+            updateStageUI();
+        }
+    }
+
+    // 檢查答案
+    function checkAnswer(questionNum, selectedOption, element) {
+        if (element.classList.contains('selected-wrong')) return;
+
+        const correctAns = correctAnswers[questionNum];
+        const hintEl = document.getElementById('hint' + questionNum);
+        const feedbackEl = document.getElementById('correctFeedback');
+
+        if (selectedOption === correctAns) {
+            // 🎯 答對邏輯
+            hintEl.style.display = 'none';
+            feedbackEl.style.display = 'block';
+            
+            // 移除可能存在的紅字提示
+            document.querySelectorAll('.sentence').forEach(s => s.classList.remove('critical-hint'));
+
+            // 🛑 【修改重點 2】：答對後，在文本中永久標示綠色高亮
+            if (criticalSentences[questionNum]) {
+                criticalSentences[questionNum].forEach(id => {
+                    const targetSentence = document.getElementById(id);
+                    if (targetSentence) targetSentence.classList.add('correct-highlight');
+                });
+            }
+
+            // 鎖定當前題目卡
+            const card = document.getElementById('qCard' + questionNum);
+            card.style.pointerEvents = 'none';
+            card.style.opacity = '0.8';
+
+            if (preferredVoice) {
+                const goodJob = new SpeechSynthesisUtterance("答對了！太棒了！");
+                goodJob.voice = preferredVoice;
+                synth.cancel();
+                synth.speak(goodJob);
+            }
+
+            // 顯示手動往前按鈕
+            document.getElementById('nextActionArea').style.display = 'block';
+
+        } else {
+            // ❌ 答錯邏輯
+            wrongCounts[questionNum]++;
+            element.classList.add('selected-wrong'); 
+            
+            if (wrongCounts[questionNum] === 1) {
+                if(questionNum === 1) hintEl.innerHTML = `💡 提示：請注意看第一部分後面提到的「每餐預算」與食材要「耐煮又耐放」的特點喔！`;
+                if(questionNum === 2) hintEl.innerHTML = `💡 提示：看第二部分的第一句和最後一句，平凡的食材加上什麼，午餐就會大不相同？`;
+                if(questionNum === 3) hintEl.innerHTML = `💡 提示：請看第三部分的最後兩句，有沒有提到哪一個離島早在很久以前就開始做了呢？`;
+                if(questionNum === 4) hintEl.innerHTML = `💡 提示：回想整篇文章，從規劃菜單的用心、烹調的巧思、在地的家鄉味，到最後作者希望你下次認真看看午餐，想一想它的價值。`;
+                
+                synth.cancel();
+                synth.speak(new SpeechSynthesisUtterance("答錯囉，看一眼小老師提示，再想一想吧！"));
+            } else {
+                hintEl.innerHTML = `🚨 警報提示：你已經連續答錯囉！老師已經幫你在上面的文章中，把隱藏著正確答案的句子用「紅色外框」特別標註出來了，趕快去文章裡找答案！`;
+                
+                if (criticalSentences[questionNum]) {
+                    criticalSentences[questionNum].forEach(id => {
+                        const targetSentence = document.getElementById(id);
+                        if (targetSentence) targetSentence.classList.add('critical-hint');
+                    });
+                }
+                
+                synth.cancel();
+                synth.speak(new SpeechSynthesisUtterance("還是不對喔！別擔心，老師已經在文章裡幫你把答案用紅框圈起來了，仔細看一看紅框！"));
+            }
+            
+            hintEl.style.display = 'block';
+        }
+    }
+
+    function goToNextStage() {
+        document.getElementById('nextActionArea').style.display = 'none';
+        document.getElementById('correctFeedback').style.display = 'none';
+        
+        const card = document.getElementById('qCard' + currentStage);
+        if(card) card.classList.remove('active');
+
+        currentStage++;
+        if (currentStage <= 4) {
+            updateStageUI();
+        } else {
+            finishAndUpload();
+        }
+    }
+
+    // 🔄 【修改重點 1】：再做一次（重新挑戰）的初始還原邏輯
+    function resetQuizToRetry() {
+        // 1. 重設測驗數據與狀態
+        wrongCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        currentStage = 1;
+        startTime = new Date(); // 重設開始計時時間
+
+        // 2. 清除文本裡「所有的」高亮、紅框、綠色答對標記
+        document.querySelectorAll('.sentence').forEach(s => {
+            s.classList.remove('highlight');
+            s.classList.remove('critical-hint');
+            s.classList.remove('correct-highlight');
+        });
+
+        // 3. 解除所有題目卡的鎖定與選項樣式
+        document.querySelectorAll('.question-card').forEach(card => {
+            card.style.pointerEvents = 'auto';
+            card.style.opacity = '1';
+            card.classList.remove('active');
+            const hint = card.querySelector('.alert-danger');
+            if(hint) hint.style.display = 'none';
+        });
+        document.querySelectorAll('.option-item').forEach(opt => {
+            opt.classList.remove('selected-wrong');
+        });
+
+        // 4. 跳回測驗主頁，重新更新關卡 UI
+        showPage('quizPage');
+        updateStageUI();
+    }
+
+    function finishAndUpload() {
+        showPage('finishPage');
+        const endTime = new Date();
+        const totalTimeSpent = Math.round((endTime - startTime) / 1000);
+
+        const payload = {
+            className: studentInfo.className,
+            seatNumber: studentInfo.seatNumber,
+            studentName: studentInfo.studentName,
+            wrongCount1: wrongCounts[1],
+            wrongCount2: wrongCounts[2],
+            wrongCount3: wrongCounts[3],
+            wrongCount4: wrongCounts[4],
+            totalTime: totalTimeSpent
+        };
+
+        fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(res => console.log("上傳成功"));
+    }
+</script>
+</body>
+</html>
